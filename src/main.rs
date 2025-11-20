@@ -1,13 +1,13 @@
 use std::time::{Duration, Instant};
 
-use rstest::Matrix;
+use matrices::Matrix;
 
 fn main() {
     let mut times: Vec<Duration> = Vec::new();
 
     for i in 0..20 {
-        let a: Matrix<f32> = Matrix::square(500);
-        let b: Matrix<f32> = Matrix::square(500);
+        let a: Matrix<f32> = Matrix::square(1000);
+        let b: Matrix<f32> = Matrix::square(1000);
 
         let start = Instant::now();
 

@@ -62,15 +62,14 @@ impl<T: Default + Copy + Add<T, Output = T> + Mul<T, Output = T>> Mul<Matrix<T>>
     type Output = Result<Matrix<T>, ()>;
 
     fn mul(self, rhs: Matrix<T>) -> Self::Output {
-        if self.can_multiply(&rhs) {
-            Ok(simple_multiply(&self, &rhs))
-        } else {
-            Err(())
+        if !self.can_multiply(&rhs) {
+            return Err(());
         }
+        simple_multiply(&self, &rhs)
     }
 }
 
-fn simple_multiply<T>(a: &Matrix<T>, b: &Matrix<T>) -> Matrix<T>
+pub fn simple_multiply<T>(a: &Matrix<T>, b: &Matrix<T>) -> Result<Matrix<T>, ()>
 where
     T: Copy + Default + Add<T, Output = T> + Mul<T, Output = T>,
 {
@@ -94,5 +93,5 @@ where
         }
     }
 
-    Matrix::try_from_vec(c_vec, ah, bw).unwrap()
+    Matrix::try_from_vec(c_vec, ah, bw)
 }
