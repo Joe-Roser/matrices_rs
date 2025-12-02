@@ -1,10 +1,12 @@
+use rand;
 use std::time::{Duration, Instant};
 
 use matrices::Matrix;
-use rand;
+
+const TEST_MATRIX_SIZE: usize = 5000;
 
 fn main() {
-    let mean = time_mults(20, &mut [0i16; 500 * 500], 500);
+    let mean = time_mults(20, &mut [0i16; TEST_MATRIX_SIZE], TEST_MATRIX_SIZE);
     println!("Average of 20 trials: {}", mean);
 }
 
@@ -12,11 +14,8 @@ fn time_mults(num: usize, v: &mut [i16], size: usize) -> f32 {
     let mut times: Vec<Duration> = Vec::with_capacity(num);
 
     for i in 0..num {
-        rand::fill(v);
-        let a = Matrix::try_from_vec(v.iter().map(|a| *a as i64).collect(), size, size).unwrap();
-
-        rand::fill(v);
-        let b = Matrix::try_from_vec(v.iter().map(|a| *a as i64).collect(), size, size).unwrap();
+        let a = random_square_matrix(size, v);
+        let b = random_square_matrix(size, v);
 
         let start = Instant::now();
         let _ = a * b;
@@ -29,13 +28,19 @@ fn time_mults(num: usize, v: &mut [i16], size: usize) -> f32 {
     times.iter().fold(0, |acc, d| acc + d.as_micros()) as f32 / (num as f32 * 1e6)
 }
 
-fn random_multiplication() {
-    let mut v: [i16; 500 * 500] = [0; 500 * 500];
-    rand::fill(&mut v);
-    let a = Matrix::try_from_vec(v.iter().map(|a| *a as i64).collect(), 500, 500).unwrap();
+fn rand_500_mult() -> Matrix<i64> {
+    let a = random_square_matrix(500, &mut [0; 500]);
+    let b = random_square_matrix(500, &mut [0; 500]);
 
-    rand::fill(&mut v);
-    let b = Matrix::try_from_vec(v.iter().map(|a| *a as i64).collect(), 500, 500).unwrap();
+    (a * b).unwrap()
+}
 
-    let _ = a * b;
+fn random_square_matrix(size: usize, v: &mut [i16]) -> Matrix<i64> {
+    let mut m = Vec::new();
+    for _ in 0..size {
+        rand::fill(v);
+        m.append(&mut v.iter().map(|a| *a as i64).collect());
+    }
+
+    Matrix::try_from_vec(m, size, size).unwrap()
 }
